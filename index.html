@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Byte Quest: A+ Adventure</title>
+<style>
+html,body{margin:0;height:100%;background:#111;color:#222;font-family:monospace;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#g{display:flex;justify-content:center}
+canvas{width:min(100vw,96vh);image-rendering:pixelated}
+#box{position:fixed;left:2%;right:2%;top:min(67vw,65vh);bottom:175px;overflow:auto;background:#fff;border:4px double #335;border-radius:8px;padding:8px;font-size:14px;line-height:1.35;touch-action:pan-y}
+.o{padding:3px;border-radius:4px}.s{background:#cde}
+button{position:fixed;width:56px;height:56px;border-radius:50%;border:1px solid #fff7;background:#ffffff2e;color:#fff;font:bold 20px monospace;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 4px 14px #0008;touch-action:none}
+button:active{background:#ffffff77}
+</style></head><body>
+<div id="g"><canvas id="c" width="240" height="160"></canvas></div><div id="box"></div>
+<script>
+const $=s=>document.querySelector(s),x=$('#c').getContext('2d'),box=$('#box');
+const U='https://d8j0ntlcm91z4.cloudfront.net/user_3NhToTfLSsdV0wcH5ftIoeP9eqS/hf_20261227_0956';
+const img=s=>{const i=new Image();i.src=U+s;return i};
+const titleArt=img('19_fdc03be3-3f1a-4894-b03a-36050d48b4b6.png'),battleArt=img('20_e5fd0f34-eb59-48dc-a9d1-dd931de35e09.png');
+// [chapter, question, choices, correct index, explanation]
+const Q=[
+[1,"Which component holds the BIOS settings when the PC is off?",["RAM","CMOS","L2 cache","Northbridge"],1,"CMOS memory keeps setup settings, powered by the coin-cell battery. RAM and cache lose data without power."],
+[1,"Which memory type is normally used in laptops?",["DIMM","SIMM","SODIMM","RIMM"],2,"SODIMM is the small-outline module made for compact systems."],
+[2,"Minimum number of drives for RAID 5?",["2","3","4","5"],1,"RAID 5 stripes data plus parity across at least 3 drives and survives one failure."],
+[2,"A PSU's main job is to convert:",["DC to AC","AC to DC","Data to power","Low to high AC"],1,"Wall power is AC; PC components run on DC."],
+[3,"Which port is designed to carry digital video and audio together?",["VGA","HDMI","PS/2","RJ-11"],1,"HDMI carries both. VGA is analog video only."],
+[4,"What powers the backlight in many CCFL-based LCDs?",["Inverter","Degausser","Fuser","Rectifier card"],0,"The inverter turns DC into the AC that the CCFL lamp needs."],
+[6,"Which device forwards traffic between different networks?",["Hub","Switch","Router","Patch panel"],2,"Routers use IP addresses to move packets between networks. Switches work within a LAN using MAC addresses."],
+[7,"Which service turns host names into IP addresses?",["DHCP","DNS","FTP","SNMP"],1,"DNS resolves names. DHCP hands out address settings."],
+[7,"An address starting with 169.254 means:",["Static IP","DHCP failed (APIPA)","Loopback","Public IP"],1,"Windows self-assigns an APIPA address when no DHCP server answers."],
+[8,"Which is the strongest of these wireless options?",["WEP","WPA","WPA2","Open"],2,"WPA2 uses AES-based encryption. WEP is easily cracked. (Today WPA3 is newer.)"],
+[9,"A laptop screen is very dim but an external monitor is fine. Likely culprit?",["Video RAM","Backlight or inverter","Hard drive","NIC"],1,"A good external picture shows the video chip works, so suspect the laptop's backlight system."],
+[10,"Which laser printer part melts toner onto paper?",["Fuser","Transfer corona","Pickup roller","Drum"],0,"The fuser uses heat and pressure. The transfer corona only moves toner to the paper."],
+[11,"Best protection against static while working inside a PC?",["Rubber gloves","Antistatic wrist strap","Magnet","Carpet"],1,"A strap keeps you at the same electrical potential as the equipment. Never wear one inside a CRT or PSU."],
+[12,"Which file system supports file-level permissions?",["FAT32","NTFS","FAT16","CDFS"],1,"NTFS adds permissions, encryption and compression."],
+[13,"Which command shows a Windows PC's IP configuration?",["ping","ipconfig","chkdsk","format"],1,"ipconfig lists addresses; ipconfig /all gives full detail. ping only tests reachability."],
+[17,"A fake email asking for your password is called:",["Phishing","Tailgating","Shoulder surfing","Dumpster diving"],0,"Phishing is social engineering through messages that pose as a trusted sender."],
+[19,"In CompTIA troubleshooting theory, what comes first?",["Test a theory","Identify the problem","Document findings","Make a plan"],1,"Identify, theorize, test, plan and implement, verify, then document."],
+[20,"A PC beeps and won't finish POST. What do the beeps indicate?",["A hardware fault code","A virus","Low disk space","No network"],0,"Beep codes report hardware problems. Meanings vary by BIOS maker, so check its documentation."]];
+const PAGE={1:3,2:69,3:125,4:197,6:261,7:309,8:337,9:395,10:445,11:501,12:561,13:607,17:797,19:929,20:981};
+const MAPS=[ // T tree, . grass, p path, H house
+["TTTTTTTTTpTTTTT","T...T....pp...T","T.T......p..T.T","T....TT..p....T","T.pppppppp.TT.T","T.p..T...p....T","TTp.....TpT..pp","T.pppppppppppp.","T...T.......T.T","TTTTTTTTTTTTTTT"],
+["TTTTTTTTTTTTTTT","T.HH....T..HH.T","T.HH.......HH.T","T..p...T....p.T","T..pppppppppp.T","T.T...p.......T",".p....p..TT...T",".pppppppppp...T","T....T.......TT","TTTTTTTTTTTTTTT"],
+["TTTTTTTTTpTTTTT","T.....T..p....T","T.TT.....pppp.T","T....TT.....p.T","T.ppppppppppp.T","T.p...T...T...T","T.p.TT......T.T","T.pppppppp....T","T....T......T.T","TTTTTTTTTTTTTTT"]];
+const NAMES=['Whisper Forest','Patch Village','Kernel Grove'];
+const NPC=[[0,4,4,'Tech Tia','🦊'],[0,12,7,'Cabler Cal','🐍'],[1,9,4,'Admin Ana','🦉'],[1,4,7,'Printer Pete','🐙'],[2,11,4,'Ranger Root','🐺'],[2,5,7,'Boss BIOS','🐉']].map((a,i)=>({m:a[0],x:a[1],y:a[2],n:a[3],e:a[4],q:Q.slice(i*3,i*3+3),done:0}));
+let st='intro',t=0,m=0,p={x:1,y:7,d:'right'},score=0,line=0,b=null,sel=0,log=[],bang=null;
+const story=["Professor Volt: Welcome to the world of hardware and software!","Walk the paths. Anyone who spots you will battle you with A+ questions.","Right: +1 point. Wrong: -1. Beat all six trainers. Exits are at the edges of the map."];
+const say=h=>{box.innerHTML=h;box.scrollTop=0};
+function r(c,X,Y,w,h){x.fillStyle=c;x.fillRect(X,Y,w,h)}
+function txt(s,X,Y,c='#fff',z=10){x.font=`bold ${z}px monospace`;x.textAlign='center';x.fillStyle='#000';x.fillText(s,X+1,Y+1);x.fillStyle=c;x.fillText(s,X,Y)}
+function art(i,a,b2){if(i.complete&&i.naturalWidth)x.drawImage(i,0,0,240,160);else{r(a,0,0,240,80);r(b2,0,80,240,80)}}
+function person(X,Y,shirt,d,step){r('#0004',X+3,Y+13,10,3);r(shirt,X+4,Y+7,8,6);r('#fc9',X+4,Y+1,8,7);r('#532',X+3,Y,10,3);
+if(d!='up'){const o=d=='left'?-2:d=='right'?2:0;r('#000',X+6+o,Y+4,1,2);r('#000',X+9+o,Y+4,1,2)}else r('#532',X+4,Y+2,8,5);
+r('#235',X+5,Y+13,2,step?2:3);r('#235',X+9,Y+13,2,step?3:2)}
+function draw(){t++;
+if(st=='intro'){if(t<150){r('#000',0,0,240,160);for(let i=0;i<30;i++)r('#9ef',(i*53+240-t*(1+i%3))%240,(i*37)%160,2,2);person((t*2)%260-16,100,'#3bd','right',t>>3&1);txt('A HIGH-TECH TALE',120,70,'#9ef',14)}
+ else{art(titleArt,'#124','#263');txt('BYTE QUEST',120,45,'#fd4',26);txt('A+ Adventure',120,62,'#9ef',12);if(t>>5&1)txt('PRESS A',120,140)}}
+else if(st=='battle'||st=='result'&&b){art(battleArt,'#9df','#7c5');x.font='36px serif';x.textAlign='center';x.fillText(b.e,172,70+(t>>4&1)*2);person(50,100,'#e44','up',0);txt(b.n,60,18);txt('Score '+score,190,150)}
+else{const g=MAPS[m];for(let y=0;y<10;y++)for(let i=0;i<15;i++){const c=g[y][i],X=i*16,Y=y*16;r(c=='p'?'#dc9':['#6b4','#8c6','#496'][m],X,Y,16,16);
+ if(c=='.'&&(i*7+y*3)%4==0){r('#385',X+4,Y+9,2,3);r('#385',X+9,Y+5,2,3)}
+ if(c=='T'){r('#642',X+6,Y+10,4,6);r('#164',X+1,Y+3,14,9);r('#275',X+4,Y,8,6)}
+ if(c=='H'){r('#eda',X,Y,16,16);r(y==1?'#c43':'#eda',X,Y,16,11);r('#357',X+5,Y+11,5,4)}}
+ NPC.filter(n=>n.m==m).forEach(n=>{person(n.x*16,n.y*16,n.done?'#888':'#a4c','down',0);if(bang==n){r('#fff',n.x*16+3,n.y*16-14,10,13);txt('!',n.x*16+8,n.y*16-4,'#e22',12)}});
+ person(p.x*16,p.y*16,'#e44',p.d,p.s);txt(NAMES[m],55,11);txt('★'+score,215,11,'#fd4')}
+requestAnimationFrame(draw)}
+function spot(){const n=NPC.find(n=>n.m==m&&!n.done&&(n.x==p.x||n.y==p.y)&&Math.abs(n.x-p.x)+Math.abs(n.y-p.y)<=2);
+ if(!n)return;bang=n;st='wait';say(`<b>!</b> ${n.n} spotted you!`);setTimeout(()=>{b=n;bang=null;st='battle';b.i=0;ask()},900)}
+function ask(){sel=-1;const q=b.q[b.i];b.ans=false;show(q)}
+function show(q){say(`<b>Ch.${q[0]} (${b.i+1}/3)</b> ${q[1]}`+q[2].map((c,i)=>`<div class="o ${i==sel?'s':''}">${i==sel?'▶':'&nbsp;'} ${c}</div>`).join(''))}
+function answer(){const q=b.q[b.i],ok=sel==q[3];score+=ok?1:-1;b.ans=true;log.push([q,sel,ok]);
+ say(`<b style="color:${ok?'#171':'#b22'}">${ok?'Correct! +1':'Wrong. -1'}</b><br>Answer: <b>${q[2][q[3]]}</b><br>${q[4]}<br><i>Review: Chapter ${q[0]}, starts p.${PAGE[q[0]]}</i><br>Press A.`)}
+function results(){st='result';b=null;say(`<b>All trainers beaten! Score ${score}/18</b>`+log.map(l=>`<p>${l[2]?'✅':'❌'} ${l[0][1]}<br><b>${l[0][2][l[0][3]]}</b>: ${l[0][4]}</p>`).join('')+'Press B to play again.')}
+function move(d){const[dx,dy]={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[d];p.d=d;let X=p.x+dx,Y=p.y+dy;
+ // exits: forest east <-> village west; village east is closed; forest north <-> grove
+ if(m==0&&X>14){m=1;p.x=0;p.y=7}else if(m==1&&X<0){m=0;p.x=14;p.y=6}
+ else if(m==0&&Y<0){m=2;p.x=9;p.y=8}else if(m==2&&Y<0){m=0;p.x=9;p.y=1}
+ else{const c=(MAPS[m][Y]||'')[X];if(!c||c=='T'||c=='H'||NPC.some(n=>n.m==m&&n.x==X&&n.y==Y))return;p.x=X;p.y=Y}
+ p.s^=1;say(`${NAMES[m]} — trainers beaten: ${NPC.filter(n=>n.done).length}/6`+(m==0?'<br>East: village. North gap: grove.':m==1?'<br>West: forest.':'<br>North gap: back to forest.'));spot()}
+function press(k){
+ if(st=='intro'){if(k=='a'){if(t<150)t=150;else{st='story';say(story[0]+' ▼')}}}
+ else if(st=='story'){if(k=='a'){if(++line<story.length)say(story[line]+' ▼');else{st='walk';say('Follow the path!<br>East: village. North gap: grove.')}}}
+ else if(st=='walk'){if(k.length>1)move(k)}
+ else if(st=='battle'){const q=b.q[b.i];
+  if(b.ans){if(k=='a'){if(++b.i<3)ask();else{b.done=1;b=null;if(NPC.every(n=>n.done))results();else{st='walk';say('You won the battle! Keep exploring.')}}}}
+  else{if(k=='up')sel=sel<1?3:sel-1;if(k=='down')sel=(sel+1)%4;if(k=='b')sel=-1;if(k=='a'&&sel>=0)return answer();show(q)}}
+ else if(st=='result'&&k=='b')location.reload()}
+function btn(label,k,css){const e=document.createElement('button');e.textContent=label;e.style.cssText=css;document.body.append(e);let h;
+ const stop=()=>clearInterval(h);e.onpointerdown=v=>{v.preventDefault();stop();press(k);if(st=='walk'&&k.length>1)h=setInterval(()=>st=='walk'?press(k):stop(),190)};e.onpointerup=e.onpointerleave=e.onpointercancel=stop}
+const bt=n=>`bottom:calc(${n}px + env(safe-area-inset-bottom));`;
+btn('▲','up',bt(116)+'left:66px');btn('◀','left',bt(62)+'left:12px');btn('▶','right',bt(62)+'left:120px');btn('▼','down',bt(8)+'left:66px');
+btn('A','a',bt(84)+'right:14px');btn('B','b',bt(34)+'right:84px');
+onkeydown=e=>{const k={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',z:'a',Enter:'a',x:'b'}[e.key];if(k){e.preventDefault();press(k)}};
+say('Press A to start.');draw();
+</script></body></html>
