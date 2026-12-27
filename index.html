@@ -948,6 +948,82 @@
       };
       say('Byte Quest ™ © 2026 wanichester96<br>Press X to start.');
       draw();
-    </script>
+    // ---------- 8-bit music: original loops, synthesised in the browser ----------
+// lead = MIDI notes, one per step (0 = rest); bass = one note per 4 steps
+const TUNES = {
+  intro: { bpm: 84, wave: 'square', lead: [72,0,76,79,0,81,79,0,76,0,74,76,0,0,0,0,69,0,72,76,0,79,76,0,74,0,72,74,72,0,0,0], bass: [48,52,45,43,45,48,41,43] },
+  forest: { bpm: 76, wave: 'triangle', lead: [76,0,79,0,81,79,76,0,74,0,76,0,72,0,0,0,69,0,72,0,74,76,74,0,72,0,69,0,72,0,0,0], bass: [48,45,41,43,45,41,43,48] },
+  village: { bpm: 80, wave: 'triangle', lead: [69,0,72,74,0,76,0,0,79,0,76,74,0,72,0,0,74,0,77,76,0,72,0,0,71,0,72,74,69,0,0,0], bass: [45,48,43,45,50,48,43,45] },
+  winter: { bpm: 62, wave: 'sine', lead: [83,0,0,79,0,0,76,0,78,0,0,0,0,0,0,0,81,0,0,78,0,0,74,0,76,0,0,0,0,0,0,0], bass: [40,40,47,47,38,38,40,40] },
+  reef: { bpm: 60, wave: 'sine', lead: [65,69,72,0,76,0,0,0,64,67,71,0,74,0,0,0,62,65,69,0,72,0,0,0,64,0,67,0,65,0,0,0], bass: [41,41,40,40,38,38,36,41] },
+  lava: { bpm: 68, wave: 'square', lead: [64,0,0,65,0,0,64,0,59,0,0,0,62,0,0,0,64,0,0,67,0,65,64,0,62,0,59,0,64,0,0,0], bass: [40,40,41,40,36,38,35,40] },
+  summit: { bpm: 72, wave: 'triangle', lead: [67,0,74,0,79,0,0,78,76,0,74,0,0,0,0,0,72,0,76,0,81,0,0,79,78,0,74,0,0,0,0,0], bass: [43,47,48,50,45,48,50,43] },
+  battle: { bpm: 96, wave: 'square', lead: [69,0,72,0,76,0,72,0,71,0,74,0,77,0,74,0,72,0,76,0,79,0,76,0,74,0,71,0,69,0,0,0], bass: [45,45,47,47,48,48,43,45] },
+};
+const AREA_TUNES = ['forest', 'village', 'winter', 'reef', 'lava', 'summit'];
+let audio, master, soundOn = true, tune, step = 0, nextAt = 0;
+try { soundOn = localStorage.getItem('bq-sound') !== 'off'; } catch (e) {}
+
+// browsers only allow sound after a tap or key press
+function unlockAudio() {
+  if (!audio) {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    audio = new Ctx();
+    master = audio.createGain();
+    master.gain.value = soundOn ? 1 : 0;
+    master.connect(audio.destination);
+    setInterval(schedule, 100);
+  }
+  if (audio.state !== 'running') audio.resume();
+}
+
+function note(midi, at, length, wave, volume) {
+  const osc = audio.createOscillator(), gain = audio.createGain();
+  osc.type = wave;
+  osc.frequency.value = 440 * 2 ** ((midi - 69) / 12);
+  gain.gain.setValueAtTime(0, at);
+  gain.gain.linearRampToValueAtTime(volume, at + 0.02);
+  gain.gain.exponentialRampToValueAtTime(0.0001, at + length);
+  osc.connect(gain).connect(master);
+  osc.start(at);
+  osc.stop(at + length);
+}
+
+function schedule() {
+  const name = st === 'intro' || st === 'story' ? 'intro' : st === 'battle' ? 'battle' : AREA_TUNES[m];
+  if (name !== tune) { tune = name; step = 0; nextAt = audio.currentTime + 0.1; }
+  const T = TUNES[tune], beat = 30 / T.bpm;
+  nextAt = Math.max(nextAt, audio.currentTime);
+  while (nextAt < audio.currentTime + 0.3) {
+    const i = step % T.lead.length;
+    if (soundOn && T.lead[i]) note(T.lead[i], nextAt, beat * 1.8, T.wave, T.wave === 'square' ? 0.022 : 0.06);
+    if (soundOn && i % 4 === 0) note(T.bass[i / 4], nextAt, beat * 3.8, 'triangle', 0.055);
+    step++;
+    nextAt += beat;
+  }
+}
+
+const soundButton = document.createElement('button');
+soundButton.style.cssText = 'right:14px;bottom:calc(8px + env(safe-area-inset-bottom));width:46px;height:46px';
+const showSound = () => {
+  soundButton.textContent = soundOn ? '🔊' : '🔇';
+  soundButton.setAttribute('aria-label', soundOn ? 'Turn sound off' : 'Turn sound on');
+};
+function toggleSound() {
+  soundOn = !soundOn;
+  unlockAudio();
+  if (master) master.gain.value = soundOn ? 1 : 0;
+  try { localStorage.setItem('bq-sound', soundOn ? 'on' : 'off'); } catch (e) {}
+  showSound();
+}
+soundButton.onclick = toggleSound;
+showSound();
+document.body.append(soundButton);
+for (const type of ['pointerup', 'touchend', 'keydown']) document.addEventListener(type, unlockAudio);
+document.addEventListener('keydown', (e) => { if (e.key.toLowerCase() === 'm' && !e.repeat) toggleSound(); });
+document.addEventListener('visibilitychange', () => audio && (document.hidden ? audio.suspend() : audio.resume()));
+
+</script>
   </body>
 </html>
