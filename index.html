@@ -23,19 +23,22 @@ function mk(w,h,paint){const c=document.createElement('canvas');c.width=w;c.heig
  g.putImageData(d,0,0);return c}
 const pick=a=>a[Math.random()*a.length|0];
 // character strip, 48px cells: 0 front, 1 back, 2 side, 3-9 trainers
+const CH2=new Image();CH2.src='https://d2ol7oe51mr4n9.cloudfront.net/user_3NhToTfLSsdV0wcH5ftIoeP9eqS/9fbf83a4-adff-44ac-b21a-c3e1ae556140.png';
 const CH=new Image();CH.src='https://d2ol7oe51mr4n9.cloudfront.net/user_3NhToTfLSsdV0wcH5ftIoeP9eqS/26b5efb5-57cd-493b-aff1-7cdc7a5edc2e.png';
 // f: 1 or 2 lifts one leg
-function chr(i,X,Y,f,flip,S=24){if(!CH.complete||!CH.naturalWidth){r('#388890',X+S/4,Y+S/4,S/2,S*.75);return}x.save();x.translate(X+(flip?S:0),Y);if(flip)x.scale(-1,1);const u=S/48,part=(sx,sy,w,h,up)=>x.drawImage(CH,i*48+sx,sy,w,h,sx*u,(sy-up)*u,w*u,h*u);
+function chr(i,X,Y,f,flip,S=24){const im=i<10?CH:CH2,j=i<10?i:i-10;if(!im.complete||!im.naturalWidth){r('#388890',X+S/4,Y+S/4,S/2,S*.75);return}x.save();x.translate(X+(flip?S:0),Y);if(flip)x.scale(-1,1);const u=S/48,part=(sx,sy,w,h,up)=>x.drawImage(im,j*48+sx,sy,w,h,sx*u,(sy-up)*u,w*u,h*u);
  part(0,0,48,38,0);part(0,38,24,10,f==1?2:0);part(24,38,24,10,f==2?2:0);x.restore()}
 // small original companion bot-critters, random per trainer
 const PET=[...Array(6)].map(()=>{const c=pick(['#c88858','#7898c0','#88a870','#a888b0','#c87878']),ear=pick([0,1,2]);
  return mk(20,20,p=>{p(c,4,7,12,10);p(c,5,6,10,12);if(ear==0){p(c,4,2,3,5);p(c,13,2,3,5)}else if(ear==1){p(c,9,2,2,4);p('#e8d070',8,1,4,3)}else{p(c,2,8,3,5);p(c,15,8,3,5)}
   p('#e8e0d0',7,12,6,5);p('#2c2838',7,9,2,2);p('#2c2838',11,9,2,2);p(c,5,18,3,1);p(c,12,18,3,1)})});
 // seasons: grass, tuft, path, path edge, leaf dark, mid, light
-const SE=[['#90c088','#70a870','#d8c898','#b8a878','#487860','#609870','#88b880'],['#c0b078','#a89060','#d8c0a0','#b09878','#985848','#c07850','#d8a060'],['#d8e0e8','#b0c0d0','#b8b8c0','#9898a8','#406068','#587880','#f0f4f8']];
-const TREE=SE.map((c,k)=>mk(18,24,p=>{p('#786050',7,18,4,5);
+const SE=[['#90c088','#70a870','#d8c898','#b8a878','#487860','#609870','#88b880'],['#c0b078','#a89060','#d8c0a0','#b09878','#985848','#c07850','#d8a060'],['#d8e0e8','#b0c0d0','#b8b8c0','#9898a8','#406068','#587880','#f0f4f8'],['#4888a0','#387088','#c8c0a0','#a0987c','#a85878','#d07890','#f0a8a0'],['#584850','#40343c','#907870','#705850','#b04830','#e07838','#f8c858'],['#a8b098','#889078','#d0c8b8','#a8a090','#606878','#8890a0','#f0f4f8']];
+const TREE=SE.slice(0,3).map((c,k)=>mk(18,24,p=>{p('#786050',7,18,4,5);
  if(k==2){for(let j=0;j<4;j++){const w=6+j*3;p(c[5],9-w/2|0,3+j*4,w,4);p(c[6],9-w/2|0,3+j*4,w-2,1);p(c[4],9-w/2|0,6+j*4,w,1)}p(c[6],8,1,2,2)}
  else{[[5,1,8],[3,3,12],[2,5,14],[1,8,16],[2,14,14],[4,17,10]].forEach(([X,Y,W])=>p(c[4],X,Y,W,4));[[5,2,8],[3,5,11],[2,8,11],[4,12,8]].forEach(([X,Y,W])=>p(c[5],X,Y,W,4));p(c[6],6,3,5,2);p(c[6],4,6,4,2);p(c[6],10,9,3,2)}}));
+SE.slice(3).forEach((c,k)=>TREE.push(mk(18,24,p=>{if(k==0){p(c[4],7,8,4,15);p(c[5],2,9,3,8);p(c[5],2,15,7,3);p(c[5],13,6,3,9);p(c[5],9,13,7,3);[[2,7],[7,6],[13,4]].forEach(([X,Y])=>p(c[6],X,Y,3,3))}
+ else{[[7,5,4],[5,8,8],[3,12,12],[2,16,14],[1,20,16]].forEach(([X,Y,W])=>p(k==1?'#382c34':c[4],X,Y,W,4));[[8,6,2],[6,9,3],[4,13,3]].forEach(([X,Y,W])=>p(c[6],X,Y,W,2));p(k==1?c[5]:c[5],9,12,2,9)}})));
 const HOUSE=mk(34,34,p=>{p('#d8d0c0',3,15,28,17);p('#b8b0a0',3,29,28,3);for(let j=0;j<8;j++){p('#a05850',9-j,3+j*1.5|0,16+j*2,2)}p('#804440',1,14,32,2);p('#c87868',10,5,14,1);
  p('#705848',14,22,7,10);p('#e8d080',19,27);[6,24].forEach(X=>{p('#587890',X,19,6,6);p('#a8c8d8',X,19,6,2)})});
 const SIGN=mk(16,16,p=>{p('#786050',7,9,2,6);p('#b89068',2,2,12,8);p('#785840',4,4,8,1);p('#785840',4,7,6,1)});
@@ -59,15 +62,47 @@ const Q=[
 [17,"A fake email asking for your password is called:",["Phishing","Tailgating","Shoulder surfing","Dumpster diving"],0,"Phishing is social engineering through messages that pose as a trusted sender."],
 [19,"In CompTIA troubleshooting theory, what comes first?",["Test a theory","Identify the problem","Document findings","Make a plan"],1,"Identify, theorize, test, plan and implement, verify, then document."],
 [20,"A PC beeps and won't finish POST. What do the beeps indicate?",["A hardware fault code","A virus","Low disk space","No network"],0,"Beep codes report hardware problems. Meanings vary by BIOS maker, so check its documentation."]];
+for(const l of `1|Which socket type has its pins on the motherboard?|LGA|PGA|DIMM|AGP|Land grid array sockets hold the pins; the CPU has flat contacts.
+1|Which expansion slot replaced AGP for graphics?|PCIe x16|PCI|ISA|CNR|PCI Express x16 offers far more bandwidth.
+2|Which RAID level mirrors two drives?|RAID 1|RAID 0|RAID 5|JBOD|Mirroring keeps a full copy on each drive.
+2|Which RAID level gives no fault tolerance?|RAID 0|RAID 1|RAID 5|RAID 10|RAID 0 only stripes for speed.
+3|Which connector is used for telephone lines?|RJ-11|RJ-45|BNC|DB-15|RJ-45 is the larger Ethernet plug.
+3|Top signaling speed of USB 2.0?|480 Mbps|12 Mbps|5 Gbps|100 Mbps|Hi-Speed USB 2.0 runs at 480 Mbps.
+4|A monitor's native resolution is:|Its fixed physical pixel grid|Its refresh rate|Its contrast ratio|The GPU's memory|LCDs look sharpest at native resolution.
+6|Which cable is most immune to electrical interference?|Fiber optic|UTP|STP|Coaxial|Fiber carries light, not electricity.
+6|Which address is burned into a network card?|MAC|IP|DNS|Gateway|The MAC address is a 48-bit hardware address.
+7|Default port for HTTPS?|443|80|25|110|HTTP uses 80; HTTPS uses 443.
+7|Which protocol assigns IP settings automatically?|DHCP|DNS|SMTP|SNMP|DHCP leases addresses, masks and gateways.
+7|Which port does SMTP use by default?|25|21|23|53|SMTP on 25 sends mail.
+8|Which standard works on 5 GHz only?|802.11a|802.11b|802.11g|Bluetooth|802.11a uses 5 GHz; b and g use 2.4 GHz.
+8|Hiding the network name means disabling:|SSID broadcast|DHCP|NAT|The firewall|This hides the name but is weak security.
+9|Which touchscreen type relies on the body's electrical charge?|Capacitive|Resistive|Infrared|Matte|Resistive screens respond to pressure instead.
+10|Which printer uses a ribbon and pins?|Dot matrix|Laser|Inkjet|Thermal|Impact printing suits multipart forms.
+10|First step of the laser imaging process in this book's order?|Processing|Fusing|Developing|Transferring|The 801 order starts with processing, then charging, exposing and developing.
+11|Which class of extinguisher suits electrical fires?|Class C|Class A|Class B|Class K|In the US system, C covers energized equipment.
+11|What does an MSDS describe?|Hazardous material handling|Network maps|Warranty terms|BIOS codes|It covers safety, storage and disposal.
+12|Which tool shows running processes?|Task Manager|Disk Defragmenter|Notepad|Device Manager|Task Manager can also end processes.
+12|Which partition holds the boot files Windows starts from?|System partition|Swap file|Extended partition|Recovery drive|Microsoft calls the active boot-file partition the system partition.
+13|Which command checks a disk for errors?|chkdsk|ipconfig|nslookup|tasklist|chkdsk /f also fixes file system errors.
+13|Which command traces the route to a host?|tracert|ping|netstat|dir|tracert lists each router hop.
+17|Following someone through a secured door is:|Tailgating|Phishing|Spoofing|Hoaxing|A mantrap helps stop it.
+17|Which principle gives users only needed access?|Least privilege|Full control|Open access|Single sign-on|It limits damage from mistakes or attacks.
+19|What follows testing and fixing the problem?|Verify full functionality|Identify the problem|Guess again|Close without notes|Verify, add preventive steps, then document.
+20|No video and continuous beeps often suggest first checking:|RAM and hardware seating|The printer|DNS|Wallpaper|Codes vary by BIOS, so consult the maker.
+20|A PC randomly shuts down and is very hot. Check:|Cooling fans and heat sink|Keyboard|Monitor cable|Browser|Overheating triggers protective shutdown.
+19|Before changing anything on a user's PC you should:|Back up important data|Reformat it|Update the BIOS|Remove RAM|Backups protect against a fix going wrong.
+9|Which laptop part converts wall AC to DC?|Power adapter|Inverter|Battery|Docking port|The inverter goes the other way, for CCFL lamps.`.split('\n')){const a=l.split('|');Q.push([+a[0],a[1],a.slice(2,6),0,a[6]])}
+Q.forEach(q=>{const c=q[2][q[3]];q[2].sort(()=>Math.random()-.5);q[3]=q[2].indexOf(c)});
 const PAGE={1:3,2:69,3:125,4:197,6:261,7:309,8:337,9:395,10:445,11:501,12:561,13:607,17:797,19:929,20:981};
 const MAPS=[ // T tree, . grass, p path, H house
 ["TTTTTTTTTpTTTTT","T...T....ppgggT","T.T......p.gTgT","T....TT..p.gggT","T.pppppppp.TT.T","T.p..T..Sp....T","TTp.....TpT..pp","T.pppppppppppp.","TgggT.......T.T","TTTTTTTTTTTTTTT"],
-["TTTTTTTTTTTTTTT","T.HH....T..HH.T","T.HH.......HH.T","T..p...T....p.T","T..pppppppppp.T","T.T...p.S.....T",".p....p..TT...T",".pppppppppp...T","T....T.......TT","TTTTTTTTTTTTTTT"],
-["TTTTTTTTTTTTTTT","T.....T..p....T","T.TT.....pppp.T","T....TT.....p.T","T.ppppppppppp.T","T.p...T...T...T","T.p.TT......T.T","T.pppppppp....T","Tggg.T......T.T","TTTTTTTTTpTTTTT"]];
-const NAMES=['Spring Forest','Autumn Village','Winter Grove'];
-const NPC=[[0,4,4,'Cable Cass',3],[0,12,7,'Toolbelt Tess',7],[1,9,4,'Admin Abe',4],[1,4,7,'Hacker Hex',6],[2,11,4,'Guard Gus',8],[2,5,7,'Prof. Bit',9]].map((a,i)=>({m:a[0],x:a[1],y:a[2],n:a[3],e:a[4],q:Q.slice(i*3,i*3+3),done:0}));
+["TTTTTTTTTTTTTTT","T.HH....T..HH.T","T.HH.......HH.T","T..p...T....p.T","T..pppppppppp.T","T.T...p.S.....T",".p....p..TT...T",".pppppppppppppp","T....T.......TT","TTTTTTTTTTTTTTT"],
+["TTTTTTTTTTTTTTT","T.....T..p....T","T.TT.....pppp.T","T....TT.....p.T","T.ppppppppppp.T","T.p...T...T...T","T.p.TT......T.T","T.pppppppp....T","Tggg.T......T.T","TTTTTTTTTpTTTTT"],
+["TTTTTTTTTTTTTTT","T.....T.......T","T.gg.....TT...T","T.gg..T.......T","T....pppppp...T","T.TT.p....p.T.T","T....p..T.p...T","pppppp....ppppp","T..T....gg....T","TTTTTTTTTTTTTTT"],["TTTTTTTTTTTTTTT","T.......T.....T","T.TT.........gT","T.....T..TT..gT","T....pppppp...T","T.T..p....p.T.T","T....p.TT.p...T","pppppp....ppppp","T..gg....T....T","TTTTTTTTTTTTTTT"],["TTTTTTTTTTTTTTT","T.......T.....T","T.TT.........gT","T.....T..TT..gT","T....pppppp...T","T.T..p....p.T.T","T....p.TT.p...T","pppppp....ppppT","T..gg....T....T","TTTTTTTTTTTTTTT"]];
+const NAMES=['Spring Forest','Autumn Village','Winter Grove','Coral Deep','Lava Caverns','Sky Summit'];
+let qi=0;const NPC=[[0,4,4,'Cable Cass',3],[0,12,7,'Toolbelt Tess',7],[1,9,4,'Admin Abe',4],[1,4,7,'Hacker Hex',6],[2,11,4,'Guard Gus',8],[2,5,7,'Prof. Bit',9],[3,7,3,'Diver Dee',10],[3,12,6,'Lifeguard Lia',11],[4,7,3,'Chief Ember',12],[4,12,6,'Forge Fran',13],[5,7,3,'Climber Kit',14],[5,11,6,'Monk Moto',15]].map((a,i)=>{const n=[3,3,4,4,5,5][a[0]];return{m:a[0],x:a[1],y:a[2],n:a[3],e:a[4],pet:16+i,q:Q.slice(qi,qi+=n),done:0}});
 let re,st='intro',t=0,m=0,p={x:1,y:7,d:'right'},score=0,line=0,b=null,sel=0,log=[],bang=null;
-const story=["Professor Volt: Welcome to the world of hardware and software!","Walk the paths. Anyone who spots you will battle you with A+ questions.","Right: +1 point. Wrong: -1. Beat all six trainers. Exits are at the edges of the map."];
+const story=["Professor Volt: Welcome to the world of hardware and software!","Walk the paths. Anyone who spots you will battle you with A+ questions.","Right: +1 point. Wrong: -1. Beat all 12 trainers. Later areas ask more. Exits are at the edges of the map."];
 const say=h=>{box.innerHTML=h;box.scrollTop=0};
 function r(c,X,Y,w,h){x.fillStyle=c;x.fillRect(X,Y,w,h)}
 function txt(s,X,Y,c='#fff',z=10){x.font=`bold ${z}px monospace`;x.textAlign='center';x.fillStyle='#000';x.fillText(s,X+1,Y+1);x.fillStyle=c;x.fillText(s,X,Y)}
@@ -76,12 +111,12 @@ function sp(c,X,Y,flip){x.save();x.translate(Math.round(X)+(flip?c.width:0),Math
 // idle: slow 1px breathing; walking: alternate legs
 function actor(i,X,Y,ph,d,walk){r('#0003',X+2,Y+13,12,3);const k=i<0?(d=='up'?1:d=='down'?0:2):i;
  chr(k,X-4,Y-8+(!walk&&(t+ph*17>>5)%2?.5:0),walk?1+(t>>3&1):0,d=='left')}
-function backdrop(){const c=SE[m];r('#b8d0d8',0,0,240,50);r(c[0],0,50,240,110);for(let i=0;i<14;i++)sp(TREE[m],i*18-4,34);
+function backdrop(){const c=SE[m];r(['#b8d0d8','#e8c8a0','#c8d8e8','#285878','#602820','#88b8e8'][m],0,0,240,50);r(c[0],0,50,240,110);for(let i=0;i<14;i++)sp(TREE[m],i*18-4,34);
  [[172,78,48],[58,126,56]].forEach(([X,Y,w])=>{x.fillStyle=c[1];x.beginPath();x.ellipse(X,Y,w,11,0,0,7);x.fill();x.fillStyle=c[2];x.beginPath();x.ellipse(X,Y-2,w-6,8,0,0,7);x.fill()})}
 function draw(){t++;x.setTransform(2,0,0,2,0,0);x.imageSmoothingEnabled=false;
 if(st=='intro'){if(t<150){r('#000',0,0,240,160);for(let i=0;i<30;i++)r('#9ef',(i*53+240-t*(1+i%3))%240,(i*37)%160,2,2);actor(-1,(t*2)%260-16,110,0,'right',1);txt('A HIGH-TECH TALE',120,70,'#9ef',14)}
  else{art(0,'#124','#263');txt('BYTE QUEST',120,45,'#fd4',26);txt('A+ Adventure',120,62,'#9ef',12);if(t>>5&1)txt('PRESS X',120,140)}}
-else if(st=='battle'||st=='result'&&b){backdrop();const u=t>>5&1;chr(b.e,164,26+u,0,0,48);x.drawImage(PET[NPC.indexOf(b)],140,48-u,30,30);chr(1,24,80+u,0,0,64);txt(b.n,60,18);txt('Score '+score,190,150)}
+else if(st=='battle'||st=='result'&&b){backdrop();const u=t>>5&1;chr(b.e,164,26+u,0,0,48);chr(b.pet,122,36-u,0,0,44);chr(1,24,80+u,0,0,64);txt(b.n,60,18);txt('Score '+score,190,150)}
 else{const g=MAPS[m],c=SE[m],P=(X,Y)=>{const v=(g[Y]||'')[X];return v===undefined||v=='p'};
  for(let y=0;y<10;y++)for(let i=0;i<15;i++){const k=g[y][i],X=i*16,Y=y*16;r(c[0],X,Y,16,16);
   if(k=='p'){const l=P(i-1,y),R=P(i+1,y),u=P(i,y-1),d=P(i,y+1);r(c[3],X,Y,16,16);r(c[2],X+(l?0:2),Y+(u?0:2),16-(l?0:2)-(R?0:2),16-(u?0:2)-(d?0:2));
@@ -90,31 +125,32 @@ else{const g=MAPS[m],c=SE[m],P=(X,Y)=>{const v=(g[Y]||'')[X];return v===undefine
   if(k=='g')for(let j=0;j<6;j++){const a=X+(j%3)*5+1,b=Y+(j>2?8:1);r(c[4],a,b+3,4,3);r(c[5],a+1,b,1,4);r(c[6],a+3,b+1,1,3)}}
  for(let y=0;y<10;y++)for(let i=0;i<15;i++){const k=g[y][i],X=i*16,Y=y*16;
   if(k=='T')sp(TREE[m],X-1,Y-8);if(k=='H'&&g[y][i-1]!='H'&&g[y-1][i]!='H')sp(HOUSE,X-1,Y-2);if(k=='S')sp(SIGN,X,Y)}
- NPC.filter(n=>n.m==m).forEach(n=>{x.globalAlpha=n.done?.6:1;actor(n.e,n.x*16,n.y*16,n.x,'down',0);x.globalAlpha=1;if(bang==n){r('#fff',n.x*16+3,n.y*16-14,10,13);txt('!',n.x*16+8,n.y*16-4,'#e22',12)}});
+ NPC.filter(n=>n.m==m).forEach(n=>{x.globalAlpha=n.done?.6:1;actor(n.e,n.x*16,n.y*16,n.x,'down',0);chr(n.pet,n.x*16+9,n.y*16+(t>>5&1),0,0,14);x.globalAlpha=1;if(bang==n){r('#fff',n.x*16+3,n.y*16-14,10,13);txt('!',n.x*16+8,n.y*16-4,'#e22',12)}});
  const tx=p.x*16,ty=p.y*16;if(p.vx===undefined||Math.abs(tx-p.vx)+Math.abs(ty-p.vy)>24){p.vx=tx;p.vy=ty}
  p.vx+=Math.sign(tx-p.vx)*2;p.vy+=Math.sign(ty-p.vy)*2;actor(-1,p.vx,p.vy,0,p.d,p.vx!=tx||p.vy!=ty);
- for(let i=0;i<18;i++)r(['#f0c0c8','#c87848','#fff'][m],(i*67+(t>>1)+Math.sin(t/20+i)*6)%240,(i*43+(t>>(m==1?0:1)))%160,2,2);txt(NAMES[m],55,11);txt('★'+score,215,11,'#fd4')}
+ for(let i=0;i<18;i++)r(['#f0c0c8','#c87848','#fff','#cef','#f93','#eef'][m],(i*67+(t>>1)+Math.sin(t/20+i)*6)%240,(i*43+(t>>(m==1?0:1)))%160,2,2);txt(NAMES[m],55,11);txt('★'+score,215,11,'#fd4')}
 requestAnimationFrame(draw)}
 function spot(){const n=NPC.find(n=>n.m==m&&!n.done&&(n.x==p.x||n.y==p.y)&&Math.abs(n.x-p.x)+Math.abs(n.y-p.y)<=2);
  if(!n)return;bang=n;st='wait';say(`<b>!</b> ${n.n} spotted you!`);setTimeout(()=>{b=n;bang=null;st='battle';b.i=0;ask()},900)}
 function ask(){sel=-1;const q=b.q[b.i];b.ans=false;show(q)}
-function show(q){say(`<b>Ch.${q[0]} (${b.i+1}/3)</b> ${q[1]}`+q[2].map((c,i)=>`<div class="o ${i==sel?'s':''}">${i==sel?'▶':'&nbsp;'} ${c}</div>`).join(''))}
+function show(q){say(`<b>Ch.${q[0]} (${b.i+1}/${b.q.length})</b> ${q[1]}`+q[2].map((c,i)=>`<div class="o ${i==sel?'s':''}">${i==sel?'▶':'&nbsp;'} ${c}</div>`).join(''))}
 function answer(){const q=b.q[b.i],ok=sel==q[3];score+=ok?1:-1;b.ans=true;log=log.filter(l=>l[0]!=q);log.push([q,sel,ok]);
  say(`<b style="color:${ok?'#171':'#b22'}">${ok?'Correct! +1':'Wrong. -1'}</b><br>Answer: <b>${q[2][q[3]]}</b><br>${q[4]}<br><i>Review: Chapter ${q[0]}, starts p.${PAGE[q[0]]}</i><br>Press X.`)}
-function results(){st='result';b=null;say(`<b>All trainers beaten! Score ${score}</b>`+log.map(l=>`<p>${l[2]?'✅':'❌'} ${l[0][1]}<br><b>${l[0][2][l[0][3]]}</b>: ${l[0][4]}</p>`).join('')+'Press X to keep exploring, or C to restart.')}
+function results(){st='result';b=null;say(`<b>All 12 trainers beaten! Score ${score}</b>`+log.map(l=>`<p>${l[2]?'✅':'❌'} ${l[0][1]}<br><b>${l[0][2][l[0][3]]}</b>: ${l[0][4]}</p>`).join('')+'Press X to keep exploring, or C to restart.')}
 function move(d){const[dx,dy]={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[d];p.d=d;let X=p.x+dx,Y=p.y+dy;
  // exits: forest east <-> village west; village east is closed; forest north <-> grove
  if(m==0&&X>14){m=1;p.x=0;p.y=7}else if(m==1&&X<0){m=0;p.x=14;p.y=6}
+ else if(m==1&&X>14){m=3;p.x=0;p.y=7}else if(m>2&&X<0){m=m==3?1:m-1;p.x=14;p.y=7}else if(m>2&&m<5&&X>14){m++;p.x=0;p.y=7}
  else if(m==0&&Y<0){m=2;p.x=9;p.y=9}else if(m==2&&Y>9){m=0;p.x=9;p.y=0}
  else{const c=(MAPS[m][Y]||'')[X];if(!c||c=='T'||c=='H'||c=='S'||NPC.some(n=>n.m==m&&n.x==X&&n.y==Y))return;p.x=X;p.y=Y}
- p.at=Date.now();say(`${NAMES[m]} — trainers beaten: ${NPC.filter(n=>n.done).length}/6`+(m==0?'<br>East: village. North gap: grove.':m==1?'<br>West: forest.':'<br>South gap: back to forest.'));spot()}
+ p.at=Date.now();say(`${NAMES[m]} — trainers beaten: ${NPC.filter(n=>n.done).length}/12`+(m==0?'<br>East: village. North gap: grove.':m==1?'<br>West: forest. East: Coral Deep.':m==2?'<br>South gap: back to forest.':m<5?'<br>West: back. East: onward.':'<br>West: back.'));spot()}
 function press(k){
  if(st=='intro'){if(k=='a'){if(t<150)t=150;else{st='story';say(story[0]+' ▼')}}}
  else if(st=='story'){if(k=='a'){if(++line<story.length)say(story[line]+' ▼');else{st='walk';say('Follow the path!<br>East: village. North gap: grove.')}}}
  else if(st=='walk'){if(k.length>1)move(k);else if(k=='a'){const n=NPC.find(n=>n.done&&n.m==m&&Math.abs(n.x-p.x)+Math.abs(n.y-p.y)==1);if(n){re=n;st='ask';say(`${n.n}: Rematch?<br>X = yes &nbsp; C = no`)}}}
  else if(st=='ask'){if(k=='a'){b=re;st='battle';b.i=0;ask()}else if(k=='b'){st='walk';say('Maybe later.')}}
  else if(st=='battle'){const q=b.q[b.i];
-  if(b.ans){if(k=='a'){if(++b.i<3)ask();else{const first=!b.done;b.done=1;b=null;if(first&&NPC.every(n=>n.done))results();else{st='walk';say('Battle over! Stand next to a beaten trainer and press X to rematch.')}}}}
+  if(b.ans){if(k=='a'){if(++b.i<b.q.length)ask();else{const first=!b.done;b.done=1;b=null;if(first&&NPC.every(n=>n.done))results();else{st='walk';say('Battle over! Stand next to a beaten trainer and press X to rematch.')}}}}
   else{if(k=='up')sel=sel<1?3:sel-1;if(k=='down')sel=(sel+1)%4;if(k=='b')sel=-1;if(k=='a'&&sel>=0)return answer();show(q)}}
  else if(st=='result'){if(k=='b')location.reload();if(k=='a'){st='walk';say('Keep exploring. Press X next to a trainer to rematch.')}}}
 function btn(label,k,css){const e=document.createElement('button');e.textContent=label;e.style.cssText=css;document.body.append(e);let h;
