@@ -4,6 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no" />
     <!-- Byte Quest ™ © 2026 wanichester96 -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'><rect width='16' height='16' fill='%2314204a'/><rect x='11' y='1' width='3' height='1' fill='%23fff'/><rect x='10' y='2' width='4' height='1' fill='%23cff'/><rect x='9' y='3' width='4' height='1' fill='%23cff'/><rect x='8' y='4' width='4' height='1' fill='%239ee'/><rect x='7' y='5' width='4' height='1' fill='%239ee'/><rect x='6' y='6' width='4' height='1' fill='%239ee'/><rect x='5' y='7' width='4' height='1' fill='%239ee'/><rect x='3' y='8' width='2' height='2' fill='%23fd4'/><rect x='5' y='8' width='3' height='1' fill='%239ee'/><rect x='5' y='9' width='2' height='1' fill='%23fd4'/><rect x='6' y='10' width='2' height='2' fill='%23fd4'/><rect x='3' y='11' width='3' height='2' fill='%23a63'/><rect x='1' y='13' width='3' height='2' fill='%23fd4'/></svg>" />
     <title>Byte Quest: A+ Adventure</title>
     <style>
       html,
@@ -777,7 +778,7 @@
             log
               .map((l) => `<p>${l[2] ? '✅' : '❌'} ${l[0][1]}<br><b>${l[0][2][l[0][3]]}</b>: ${l[0][4]}</p>`)
               .join('') +
-            'Press X to keep exploring, or C to restart.',
+            '<b>The sunken gate has opened.</b> Press X to face the final boss, or C to restart.',
         );
       }
       function move(d) {
@@ -960,6 +961,10 @@ const TUNES = {
   summit: { bpm: 72, wave: 'triangle', lead: [67,0,74,0,79,0,0,78,76,0,74,0,0,0,0,0,72,0,76,0,81,0,0,79,78,0,74,0,0,0,0,0], bass: [43,47,48,50,45,48,50,43] },
   battle: { bpm: 96, wave: 'square', lead: [69,0,72,0,76,0,72,0,71,0,74,0,77,0,74,0,72,0,76,0,79,0,76,0,74,0,71,0,69,0,0,0], bass: [45,45,47,47,48,48,43,45] },
 };
+TUNES.boss = { bpm: 128, wave: 'square', lead: [64,64,0,67,0,64,70,69,64,64,0,71,0,69,67,0,72,0,71,0,69,67,69,0,71,0,70,0,71,76,75,0], bass: [40,40,36,38,41,43,35,35] };
+TUNES.victory = { bpm: 92, wave: 'square', lead: [72,72,72,0,76,0,79,0,77,79,81,0,84,0,0,0,83,0,79,0,81,0,77,0,79,0,76,0,72,0,0,0], bass: [48,48,53,48,52,53,55,48] };
+TUNES.credits = { bpm: 66, wave: 'triangle', lead: [76,0,79,0,84,0,83,79,81,0,77,0,76,0,0,0,74,0,77,0,81,0,79,76,74,0,71,0,72,0,0,0], bass: [48,52,53,48,50,53,55,48] };
+const FINAL_TUNE = { gate: 'boss', final: 'boss', win: 'victory', tally: 'victory', good: 'victory', credits: 'credits' };
 const AREA_TUNES = ['forest', 'village', 'winter', 'reef', 'lava', 'summit'];
 let audio, master, soundOn = true, tune, step = 0, nextAt = 0;
 try { soundOn = localStorage.getItem('bq-sound') !== 'off'; } catch (e) {}
@@ -991,7 +996,7 @@ function note(midi, at, length, wave, volume) {
 }
 
 function schedule() {
-  const name = st === 'intro' || st === 'story' ? 'intro' : st === 'battle' ? 'battle' : AREA_TUNES[m];
+  const name = st === 'intro' || st === 'story' ? 'intro' : st === 'battle' ? 'battle' : FINAL_TUNE[st] || AREA_TUNES[m];
   if (name !== tune) { tune = name; step = 0; nextAt = audio.currentTime + 0.1; }
   const T = TUNES[tune], beat = 30 / T.bpm;
   nextAt = Math.max(nextAt, audio.currentTime);
@@ -1024,6 +1029,119 @@ for (const type of ['pointerup', 'touchend', 'keydown']) document.addEventListen
 document.addEventListener('keydown', (e) => { if (e.key.toLowerCase() === 'm' && !e.repeat) toggleSound(); });
 document.addEventListener('visibilitychange', () => audio && (document.hidden ? audio.suspend() : audio.resume()));
 
+
+// ---------- final boss: Tidewyrm ----------
+const BOSS_ART = new Image();
+BOSS_ART.src = 'https://d8j0ntlcm91z4.cloudfront.net/user_3NhToTfLSsdV0wcH5ftIoeP9eqS/hf_20261229_061917_b1873320-f5b7-44fc-bcc7-3b66c74d7726.png';
+// [question, choices, correct index, why]
+const FQ = [
+  ['A PC shows the address 169.254.10.7. What happened?', ['It got a public address', 'It assigned itself one (APIPA)', 'DNS assigned it', 'It is the loopback address'], 1, 'No DHCP server answered, so it configured itself.'],
+  ['Which port does Remote Desktop (RDP) use?', ['23', '110', '3389', '443'], 2, 'RDP listens on 3389.'],
+  ['In a laser printer, what melts toner onto the paper?', ['Fuser assembly', 'Transfer roller', 'Imaging drum', 'Pickup roller'], 0, 'The fuser uses heat and pressure.'],
+  ['What is the minimum number of drives for RAID 5?', ['2', '3', '4', '5'], 1, 'Data plus distributed parity needs at least three.'],
+  ['Which Recovery Console command repairs the master boot record?', ['fixboot', 'chkdsk', 'fixmbr', 'format'], 2, 'fixmbr rewrites the MBR; fixboot writes the boot sector.'],
+  ['Which is the strongest wireless security here?', ['WEP', 'Open network', 'WPA', 'WPA2 with AES'], 3, 'WPA2 with AES is the strongest of these.'],
+  ['What protects parts from static while you work on a PC?', ['ESD wrist strap', 'Surge protector', 'Toner vacuum', 'Loopback plug'], 0, 'The strap keeps you at the same potential as the equipment.'],
+  ['Which bands can 802.11n use?', ['2.4 GHz only', '5 GHz only', '2.4 and 5 GHz', '900 MHz only'], 2, '802.11n works on both.'],
+  ['A PC keeps losing its date and time when unplugged. Replace what?', ['RAM', 'CMOS battery', 'Power supply', 'Hard drive'], 1, 'The CMOS battery keeps the clock running.'],
+  ['Which protocol uses port 110?', ['SMTP', 'IMAP', 'FTP', 'POP3'], 3, 'POP3 is 110; IMAP is 143 and SMTP is 25.'],
+];
+let t0 = 0, fi = 0, fs = 0, right = 0, done = false, mins = '', mark = 0, hit = 0, good = false;
+function sfx(list, wave = 'square') {
+  if (!audio || !soundOn) return;
+  list.forEach((n, i) => note(n, audio.currentTime + i * 0.09, 0.22, wave, 0.09));
+}
+function startFinal() {
+  st = 'gate'; fi = 0; right = 0; mark = t; if (!t0) t0 = Date.now();
+  sfx([40, 39, 38, 36, 35, 34, 33, 28], 'sawtooth');
+  say('<b>TIDEWYRM, ancient guardian of the deep, awakens!</b><br>10 questions. Right: +1 and a strike. Wrong: -1 and it strikes you.<br>Press X to fight.');
+}
+function showFinal() {
+  const q = FQ[fi];
+  say(`<b>Final battle ${fi + 1}/10</b> ${q[0]}` + q[1].map((c, i) => `<div class="o ${i == sel ? 's' : ''}" onclick="pick(${i})">${i == sel ? '▶' : '&nbsp;'} ${c}</div>`).join(''));
+}
+function pick(i) { if (st == 'final' && !done) { sel = i; showFinal(); } }
+function go(next, html) { st = next; mark = t; say(html); }
+const basePress = press;
+press = function (k) {
+  if (st == 'intro' && k == 'a' && titleAt) t0 = Date.now();
+  if (st == 'result' && k == 'a') return startFinal();
+  if (st == 'gate') { if (k == 'a') { st = 'final'; sel = -1; done = false; showFinal(); } return; }
+  if (st == 'final') {
+    const q = FQ[fi];
+    if (done) {
+      if (k != 'a') return;
+      if (++fi < 10) { done = false; sel = -1; return showFinal(); }
+      const sec = Math.round((Date.now() - t0) / 1000);
+      mins = `${Math.floor(sec / 60)} min ${sec % 60} sec`;
+      sfx([60, 64, 67, 72, 76, 79, 84]);
+      return go('win', `<b>Congratulations!</b><br>${right == 10 ? 'A flawless victory. Tidewyrm bows to you.' : `You finished the final battle with ${right}/10 strikes.`}<br>Press X.`);
+    }
+    if (k == 'up') sel = sel < 1 ? 3 : sel - 1;
+    if (k == 'down') sel = (sel + 1) % 4;
+    if (k == 'a' && sel >= 0) {
+      const ok = sel == q[2];
+      score += ok ? 1 : -1; right += ok ? 1 : 0; done = true; hit = ok ? 30 : -30;
+      sfx(ok ? [72, 79, 84] : [45, 40, 33], ok ? 'square' : 'sawtooth');
+      return say(`<b style="color:${ok ? '#171' : '#b22'}">${ok ? 'Critical hit! +1' : 'Tidewyrm strikes! -1'}</b><br>Answer: <b>${q[1][q[2]]}</b><br>${q[3]}<br>Press X.`);
+    }
+    return showFinal();
+  }
+  if (k != 'a' && (st == 'win' || st == 'tally' || st == 'good' || st == 'credits')) return;
+  if (st == 'win') return go('tally', `Overall points: <b>${score}</b><br>Time taken: <b>${mins}</b><br>Press X.`);
+  if (st == 'tally') { sfx([67, 72, 76, 84]); return go('good', '<b>Good job!</b><br>Press X for the credits.'); }
+  if (st == 'good') return go('credits', 'Press X to skip and restart.');
+  if (st == 'credits') return location.reload();
+  basePress(k);
+};
+function stage() {
+  if (BOSS_ART.complete && BOSS_ART.naturalWidth) return x.drawImage(BOSS_ART, 0, 0, 240, 160);
+  // fallback arena if the art cannot load
+  r('#0a1c48', 0, 0, 240, 160);
+  for (let i = 0; i < 12; i++) r('#1d6f8c', i * 22, 110 - (i % 3) * 14, 10, 50);
+  r('#456', 10, 130, 220, 30);
+  for (let i = 0; i < 16; i++) r(i < 2 ? '#fd4' : i % 2 ? '#2b8c86' : '#3aa89a', 190 - Math.sin(i / 2) * 30, 24 + i * 7, 26 - i, 9);
+}
+function confetti() {
+  for (let i = 0; i < 60; i++) r(['#fd4', '#7ff0c8', '#f8a', '#9cf'][i % 4], (i * 41 + Math.sin((t + i * 7) / 15) * 8) % 240, (i * 29 + t) % 160, 2, 3);
+}
+const baseDraw = draw;
+draw = function () {
+  if (!FINAL_TUNE[st]) return baseDraw();
+  t++;
+  x.setTransform(2, 0, 0, 2, 0, 0);
+  x.imageSmoothingEnabled = false;
+  x.save();
+  if (hit) { x.translate(Math.sin(t * 2) * 3, 0); hit -= Math.sign(hit); }
+  if (st == 'credits') {
+    r('#050a20', 0, 0, 240, 160);
+    const y = 170 - (t - mark) / 3;
+    ['BYTE QUEST', '', 'Game by', 'wanichester96', '', 'Final boss', 'TIDEWYRM', '', 'Arena art', 'made with Higgsfield', '', 'Music and sound', '8-bit synth', '', 'Study topics', 'CompTIA A+ Complete Study Guide', 'Docter, Dulaney, Skandier', '', 'Hero', 'YOU', '', 'THE END'].forEach((s, i) => txt(s, 120, y + i * 13, i ? '#fff' : '#fd4'));
+    if (y + 290 < 0) location.reload();
+  } else {
+    stage();
+    chr(1, 20, 90 + ((t >> 5) & 1), 0, 0, 64);
+    if (st == 'gate' || st == 'final') {
+      const hp = 10 - right;
+      r('#000a', 60, 4, 120, 20);
+      txt('TIDEWYRM', 120, 13, '#fd4', 8);
+      r('#511', 70, 16, 100, 5);
+      r('#f45', 70, 16, hp * 10, 5);
+      if (hit > 0) { r('#fff', 150 - hit, 60 + hit, 30, 3); r('#fd4', 160 - hit, 68 + hit, 24, 2); }
+      if (hit < 0) { x.fillStyle = `rgba(255,40,40,${-hit / 60})`; x.fillRect(0, 0, 240, 160); }
+      if (st == 'gate' && t - mark < 40) r(`rgba(255,255,255,${1 - (t - mark) / 40})`, 0, 0, 240, 160);
+    } else {
+      confetti();
+      r('#000a', 20, 30, 200, 70);
+      if (st == 'win') { txt('CONGRATULATIONS!', 120, 62, '#fd4', 18); txt('A+ CHAMPION', 120, 84, '#7ff0c8', 12); }
+      if (st == 'tally') { txt('OVERALL POINTS ' + score, 120, 58, '#fd4', 14); txt('TIME ' + mins, 120, 82, '#fff', 12); }
+      if (st == 'good') txt('GOOD JOB!', 120, 74, '#7ff0c8', 28);
+    }
+  }
+  x.restore();
+  requestAnimationFrame(draw);
+};
+if (location.hash == '#boss') startFinal();
 </script>
   </body>
 </html>
